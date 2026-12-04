@@ -1,0 +1,181 @@
+{
+  "name": "Bulk HTTP requests from a list (Apify HTTP Request)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Bulk HTTP requests in one call\n\n### How it works\n\nInstead of looping over an HTTP Request node, this workflow sends the whole list to the HTTP Request Actor on Apify in one call. The Actor runs the calls in parallel, retries temporary failures (429, 5xx, network) and returns one item per call, in the order of your list. Item N of the output belongs to item N of the input.\n\n### Setup\n\n1. Create a free Apify account and copy your API token (Settings > API & Integrations).\n2. In **Run HTTP Request (Apify)**, create a **Header Auth** credential: name `Authorization`, value `Bearer your_apify_token`.\n3. Replace **Your list** with your own source (Google Sheets, database, previous node). Each item needs a `url`. Optional: `method`, `headers`, `body`, `id`, or a `curl` command instead of `url`.\n4. Edit **Shared settings** (API key header, parallel calls) and run.",
+        "height": 520,
+        "width": 420,
+        "color": 4
+      },
+      "id": "6085d5b7-c01c-4081-a6b7-46c6872170d7",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -140
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0f284da0-0baf-4068-a90c-695cb955756f",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Replace with your own items. Each one becomes one HTTP call.\nreturn [\n  { json: { id: 'github', url: 'https://dns.google/resolve?name=github.com&type=A' } },\n  { json: { id: 'python', url: 'https://dns.google/resolve?name=python.org&type=A' } },\n  { json: { id: 'new-post', curl: \"curl -X POST https://jsonplaceholder.typicode.com/posts -H 'Content-Type: application/json' -d '{\\\"title\\\":\\\"Hello\\\"}'\" } },\n];"
+      },
+      "id": "7a6b6c6b-3854-4a0f-a8f0-a4d07a451e8a",
+      "name": "Your list",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Turns all incoming items into one input for the Actor.\nconst requests = $input.all().map((item) => item.json);\nreturn [{ json: {\n  requests,\n  headers: {},          // shared headers, e.g. { 'X-API-Key': 'abc' }\n  maxConcurrency: 10,   // calls in parallel, 1 to 50\n  maxRetries: 2,\n} }];"
+      },
+      "id": "8bdf4750-d696-4c49-8351-5cc6d2983655",
+      "name": "Shared settings",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        380,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/data_xplorer~http-request/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "c9ed96ba-f9aa-491c-b3e1-0d1070587f83",
+      "name": "Run HTTP Request (Apify)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        600,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5223ae1c-9971-4d26-9a0c-8e475def7029",
+              "name": "id",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "3320eb00-d395-4703-914a-d83f72e78e46",
+              "name": "status",
+              "type": "number",
+              "value": "={{ $json.statusCode }}"
+            },
+            {
+              "id": "cdf5924f-c450-423a-ac17-5f8ab47cf0a7",
+              "name": "ok",
+              "type": "boolean",
+              "value": "={{ $json.ok }}"
+            },
+            {
+              "id": "9360fd19-51cb-4032-a9ca-ba039d087d17",
+              "name": "error",
+              "type": "string",
+              "value": "={{ $json.errorType }}"
+            },
+            {
+              "id": "08a2e9b6-7ee0-451b-81e5-81df56655b1e",
+              "name": "body",
+              "type": "object",
+              "value": "={{ $json.body }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca258002-2bc0-4c7c-83d0-75e3f3b6bc0d",
+      "name": "Keep useful fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        820,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [
+        [
+          {
+            "node": "Your list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Your list": {
+      "main": [
+        [
+          {
+            "node": "Shared settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shared settings": {
+      "main": [
+        [
+          {
+            "node": "Run HTTP Request (Apify)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run HTTP Request (Apify)": {
+      "main": [
+        [
+          {
+            "node": "Keep useful fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

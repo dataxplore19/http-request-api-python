@@ -1,0 +1,5 @@
+curl https://jsonplaceholder.typicode.com/posts/1
+
+curl -X POST https://jsonplaceholder.typicode.com/posts \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Hello from curl", "userId": 1}'

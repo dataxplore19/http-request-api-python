@@ -1,0 +1,5 @@
+*.csv
+!examples/*.csv
+*.jsonl
+__pycache__/
+.env
