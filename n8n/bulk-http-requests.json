@@ -4,7 +4,7 @@
     {
       "parameters": {
         "content": "## Bulk HTTP requests in one call\n\n### How it works\n\nInstead of looping over an HTTP Request node, this workflow sends the whole list to the HTTP Request Actor on Apify in one call. The Actor runs the calls in parallel, retries temporary failures (429, 5xx, network) and returns one item per call, in the order of your list. Item N of the output belongs to item N of the input.\n\n### Setup\n\n1. Create a free Apify account and copy your API token (Settings > API & Integrations).\n2. In **Run HTTP Request (Apify)**, create a **Header Auth** credential: name `Authorization`, value `Bearer your_apify_token`.\n3. Replace **Your list** with your own source (Google Sheets, database, previous node). Each item needs a `url`. Optional: `method`, `headers`, `body`, `id`, or a `curl` command instead of `url`.\n4. Edit **Shared settings** (API key header, parallel calls) and run.",
-        "height": 520,
+        "height": 560,
         "width": 420,
         "color": 4
       },
@@ -13,8 +13,40 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -520,
-        -140
+        -560,
+        -160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Your list of calls\n\nOne item per HTTP call. Replace the Code node with Google Sheets, Airtable, a database or a previous node. Each item: `url` (or `curl`), optional `id`, `method`, `headers`, `body`.",
+        "height": 340,
+        "width": 440,
+        "color": 7
+      },
+      "id": "2c939d38-f5bb-43bc-85fc-6ab833157d91",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. One call to Apify for the whole list\n\nThe items are grouped into one input, sent to the HTTP Request Actor, and come back as one item per call, in the same order, with `statusCode`, `body` and `errorType` (set when no answer was received).",
+        "height": 340,
+        "width": 680,
+        "color": 7
+      },
+      "id": "256cd378-f2d3-4600-a074-59c7e8b64c96",
+      "name": "Sticky Note2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        350,
+        -60
       ]
     },
     {
